@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revenue Predictor</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #718096;
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    /* Business Type grid */
+    .business-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .biz-btn {
+      padding: 12px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f7fafc;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #4a5568;
+      text-align: left;
+      transition: all 0.15s;
+      line-height: 1.35;
+    }
+
+    .biz-btn:hover {
+      border-color: #667eea;
+      background: #ebf4ff;
+      color: #2b6cb0;
+    }
+
+    .biz-btn.active {
+      border-color: #667eea;
+      background: #667eea;
+      color: #fff;
+    }
+
+    /* Sliders */
+    .field { margin-bottom: 20px; }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .field-label span:first-child {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #2d3748;
+    }
+
+    .field-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #667eea;
+      background: #ebf4ff;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .field-hint {
+      font-size: 0.8rem;
+      color: #718096;
+      margin-bottom: 8px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #667eea;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(102,126,234,0.4);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #667eea;
+      cursor: pointer;
+      border: none;
+    }
+
+    /* Star rating */
+    .stars {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .star-btn {
+      padding: 6px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      background: #f7fafc;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4a5568;
+      transition: all 0.15s;
+    }
+
+    .star-btn:hover { border-color: #f6ad55; background: #fffaf0; color: #c05621; }
+
+    .star-btn.active {
+      border-color: #f6ad55;
+      background: #f6ad55;
+      color: #fff;
+    }
+
+    /* Regions */
+    .regions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .region-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #4a5568;
+      user-select: none;
+    }
+
+    .region-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #667eea;
+      cursor: pointer;
+    }
+
+    /* Engagement placements */
+    .placements {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .placement-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: #4a5568;
+      user-select: none;
+      transition: background 0.1s;
+    }
+
+    .placement-label:hover { background: #f7fafc; }
+
+    .placement-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #667eea;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .placement-bonus {
+      margin-left: auto;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #48bb78;
+    }
+
+    /* Results */
+    .results-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      padding: 28px 24px;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    .results-card h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      opacity: 0.9;
+    }
+
+    .result-rows {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .result-item {
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .result-label {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .result-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    /* Breakdown */
+    .breakdown {
+      background: #f7fafc;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.82rem;
+      color: #4a5568;
+      margin-top: 16px;
+    }
+
+    .breakdown table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .breakdown td {
+      padding: 3px 6px;
+    }
+
+    .breakdown td:last-child {
+      text-align: right;
+      font-weight: 600;
+      color: #2d3748;
+    }
+
+    /* Attendees notice */
+    .attendee-notice {
+      background: #ebf8ff;
+      border: 1px solid #bee3f8;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: #2c5282;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Revenue Predictor</h1>
+  <p class="subtitle">Estimate annual royalty revenue based on your business profile.</p>
+
+  <!-- 1. Business Type -->
+  <div class="card">
+    <h2>Describe Your Business</h2>
+    <div class="business-grid">
+      <button class="biz-btn" data-who="1" onclick="selectWho(1)">Company or Venue</button>
+      <button class="biz-btn" data-who="2" onclick="selectWho(2)">Event Manager</button>
+      <button class="biz-btn" data-who="4" onclick="selectWho(4)">Publisher or Aggregator</button>
+      <button class="biz-btn" data-who="5" onclick="selectWho(5)">Systems or Tools Providers</button>
+      <button class="biz-btn" data-who="6" onclick="selectWho(6)">Non-Profit</button>
+      <button class="biz-btn" data-who="7" onclick="selectWho(7)">Large Event</button>
+    </div>
+  </div>
+
+  <!-- 2. Visitor / Attendee count -->
+  <div class="card" id="visitors-card">
+    <h2 id="visitors-card-title">Total Estimated Visitors</h2>
+    <div class="field">
+      <div class="field-label">
+        <span id="visitors-label">Monthly Web Traffic</span>
+        <span class="field-value" id="visitors-display">100,000</span>
+      </div>
+      <p class="field-hint" id="visitors-hint">Enter the total number of estimated monthly visitors to your website.</p>
+      <input type="range" id="visitors-slider" min="0" max="50000000" step="1000" value="100000"
+             oninput="onVisitorsChange(this.value)" />
+    </div>
+    <div class="attendee-notice" id="attendee-notice" style="display:none">
+      This total event audience will be used in place of monthly visitors for all revenue calculations.
+    </div>
+  </div>
+
+  <!-- 3. Traveling % -->
+  <div class="card">
+    <h2>Traveling Percentage</h2>
+    <div class="field">
+      <div class="field-label">
+        <span>% of audience needing a hotel room</span>
+        <span class="field-value" id="traveling-display">25%</span>
+      </div>
+      <input type="range" id="traveling-slider" min="0" max="100" step="1" value="25"
+             oninput="onTravelingChange(this.value)" />
+    </div>
+  </div>
+
+  <!-- 4. Nights Stay -->
+  <div class="card">
+    <h2>Average Nights Stay</h2>
+    <div class="field">
+      <div class="field-label">
+        <span>Average number of nights stayed</span>
+        <span class="field-value" id="nights-display">1.2</span>
+      </div>
+      <input type="range" id="nights-slider" min="1" max="30" step="0.1" value="1.2"
+             oninput="onNightsChange(this.value)" />
+    </div>
+  </div>
+
+  <!-- 5. Star Rating -->
+  <div class="card">
+    <h2>Hotel Star Rating</h2>
+    <div class="stars" id="stars-container">
+      <button class="star-btn" data-stars="2"   onclick="selectStars(2)">&#9733;&#9733;</button>
+      <button class="star-btn" data-stars="2.5" onclick="selectStars(2.5)">&#9733;&#9733;&frac12;</button>
+      <button class="star-btn" data-stars="3"   onclick="selectStars(3)">&#9733;&#9733;&#9733;</button>
+      <button class="star-btn" data-stars="3.5" onclick="selectStars(3.5)">&#9733;&#9733;&#9733;&frac12;</button>
+      <button class="star-btn" data-stars="4"   onclick="selectStars(4)">&#9733;&#9733;&#9733;&#9733;</button>
+      <button class="star-btn" data-stars="4.5" onclick="selectStars(4.5)">&#9733;&#9733;&#9733;&#9733;&frac12;</button>
+      <button class="star-btn" data-stars="5"   onclick="selectStars(5)">&#9733;&#9733;&#9733;&#9733;&#9733;</button>
+    </div>
+  </div>
+
+  <!-- 6. Regions -->
+  <div class="card">
+    <h2>Regions</h2>
+    <div class="regions">
+      <label class="region-label">
+        <input type="checkbox" id="region-americas" checked onchange="calculate()" />
+        Americas
+      </label>
+      <label class="region-label">
+        <input type="checkbox" id="region-emea" onchange="calculate()" />
+        EMEA
+      </label>
+      <label class="region-label">
+        <input type="checkbox" id="region-asia" onchange="calculate()" />
+        Asia / Pacific
+      </label>
+    </div>
+  </div>
+
+  <!-- 7. Engagement -->
+  <div class="card">
+    <h2>Engagement &amp; Marketing Placements</h2>
+    <div class="field">
+      <div class="field-label">
+        <span>Base engagement rate</span>
+        <span class="field-value" id="engagement-display">1%</span>
+      </div>
+      <p class="field-hint">Select marketing placements below to increase the engagement rate.</p>
+      <input type="range" id="engagement-slider" min="0" max="100" step="0.5" value="1"
+             oninput="onEngagementChange(this.value)" />
+    </div>
+    <div class="placements" id="placements-container">
+      <label class="placement-label">
+        <input type="checkbox" data-bonus="1" onchange="onPlacementChange()" />
+        Home Page Navigation
+        <span class="placement-bonus">+1%</span>
+      </label>
+      <label class="placement-label">
+        <input type="checkbox" data-bonus="2" onchange="onPlacementChange()" />
+        No Scrolling Required
+        <span class="placement-bonus">+2%</span>
+      </label>
+      <label class="placement-label">
+        <input type="checkbox" data-bonus="3" onchange="onPlacementChange()" />
+        Primary Navigation
+        <span class="placement-bonus">+3%</span>
+      </label>
+      <label class="placement-label">
+        <input type="checkbox" data-bonus="5" onchange="onPlacementChange()" />
+        Embed in Ticketing / Registration
+        <span class="placement-bonus">+5%</span>
+      </label>
+      <label class="placement-label">
+        <input type="checkbox" data-bonus="3" onchange="onPlacementChange()" />
+        Embed in Confirmation Email
+        <span class="placement-bonus">+3%</span>
+      </label>
+      <label class="placement-label">
+        <input type="checkbox" data-bonus="5" onchange="onPlacementChange()" />
+        Integrated Marketing
+        <span class="placement-bonus">+5%</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-card">
+    <h2>Estimated Annual Revenue</h2>
+    <div class="result-rows" id="result-rows">
+      <!-- populated by JS -->
+    </div>
+    <div class="breakdown" id="breakdown"></div>
+  </div>
+</div>
+
+<script>
+  // ─── Constants ────────────────────────────────────────────────────────────
+  const ACR = 0.08;
+
+  const ADR_TABLE = {
+    "americas":      { 2: 121.70, 2.5: 147.80, 3: 173.90, 3.5: 189.45, 4: 204.99, 4.5: 287.79, 5: 370.60 },
+    "emea":          { 2:  98.19, 2.5: 131.67, 3: 165.15, 3.5: 178.14, 4: 191.13, 4.5: 226.27, 5: 261.40 },
+    "asia":          { 2:  57.68, 2.5:  86.21, 3: 114.75, 3.5: 123.71, 4: 132.67, 4.5: 152.62, 5: 172.57 },
+    "americas+emea": { 2: 109.94, 2.5: 139.74, 3: 169.53, 3.5: 183.79, 4: 198.06, 4.5: 257.03, 5: 316.00 },
+    "americas+asia": { 2:  89.69, 2.5: 117.01, 3: 144.33, 3.5: 156.58, 4: 168.83, 4.5: 220.21, 5: 271.58 },
+    "emea+asia":     { 2:  77.93, 2.5: 108.94, 3: 139.95, 3.5: 150.92, 4: 161.90, 4.5: 189.44, 5: 216.98 },
+    "all/default":   { 2:  92.52, 2.5: 121.90, 3: 151.27, 3.5: 163.76, 4: 176.26, 4.5: 222.23, 5: 268.19 },
+  };
+
+  // ─── State ────────────────────────────────────────────────────────────────
+  let state = {
+    who: 4,           // default: Publisher or Aggregator
+    visitors: 100000,
+    travelingPct: 25,
+    nights: 1.2,
+    engagementPct: 1,
+    stars: 3,
+    starsSelected: true,
+    placementBonus: 0,
+  };
+
+  // ─── Business type config ─────────────────────────────────────────────────
+  const WHO_CONFIG = {
+    1: { label: "Company or Venue",        sliderLabel: "Monthly Web Traffic",         hint: "Enter the total number of estimated monthly visitors to your website.", max: 25000,     step: 100,    isAnnual: false, isEvent: false },
+    2: { label: "Event Manager",           sliderLabel: "Monthly Web Traffic",         hint: "Enter the total number of estimated monthly visitors to your website.", max: 25000,     step: 100,    isAnnual: false, isEvent: false },
+    4: { label: "Publisher or Aggregator", sliderLabel: "Monthly Web Traffic",         hint: "Enter the total number of estimated monthly visitors to your website.", max: 50000000,  step: 1000,   isAnnual: false, isEvent: false },
+    5: { label: "Systems or Tools",        sliderLabel: "Monthly Web Traffic",         hint: "Enter the total number of estimated monthly visitors to your website.", max: 100000000, step: 10000,  isAnnual: false, isEvent: false },
+    6: { label: "Non-Profit",              sliderLabel: "Annual Web Traffic",          hint: "Enter the total number of estimated annual visitors to your website.", max: 25000000,  step: 1000,   isAnnual: true,  isEvent: false },
+    7: { label: "Large Event",             sliderLabel: "Total Expected Attendees",    hint: "Enter the total number of expected attendees to the event.", max: 500000,    step: 100,    isAnnual: false, isEvent: true  },
+  };
+
+  // ─── Helpers ──────────────────────────────────────────────────────────────
+  function fmt(n) {
+    return "$" + Math.round(n).toLocaleString("en-US");
+  }
+
+  function fmtNum(n) {
+    return Number(n).toLocaleString("en-US");
+  }
+
+  function getADR() {
+    const a = document.getElementById("region-americas").checked;
+    const e = document.getElementById("region-emea").checked;
+    const p = document.getElementById("region-asia").checked;
+
+    let key = "all/default";
+    if ( a && !e && !p) key = "americas";
+    else if (!a &&  e && !p) key = "emea";
+    else if (!a && !e &&  p) key = "asia";
+    else if ( a &&  e && !p) key = "americas+emea";
+    else if ( a && !e &&  p) key = "americas+asia";
+    else if (!a &&  e &&  p) key = "emea+asia";
+
+    const table = ADR_TABLE[key];
+    return state.starsSelected ? (table[state.stars] ?? 173.90) : 121.70;
+  }
+
+  function getMonthlyVisitors() {
+    const cfg = WHO_CONFIG[state.who];
+    if (cfg.isEvent) {
+      // Single event: use attendees directly as the "monthly" figure
+      return state.visitors;
+    }
+    if (cfg.isAnnual) {
+      return state.visitors / 12;
+    }
+    return state.visitors;
+  }
+
+  // ─── Calculation ──────────────────────────────────────────────────────────
+  function calculate() {
+    const visitors       = getMonthlyVisitors();
+    const travelingPct   = state.travelingPct;
+    const nights         = state.nights;
+    const engagementPct  = state.engagementPct + state.placementBonus;
+    const ADR            = getADR();
+    const royaltyPct     = state.who === 6 ? 0.25 : 0.10;
+
+    const numTravelers   = visitors * (travelingPct / 100);
+    const grossSales     = numTravelers * nights * ADR * ACR;
+    const grossRevenue   = grossSales * (engagementPct / 100);
+    const monthlyRoyalty = grossRevenue * royaltyPct;
+    const annualRoyalty  = monthlyRoyalty * 12;
+
+    renderResults(annualRoyalty, { visitors, numTravelers, grossSales, grossRevenue, monthlyRoyalty, ADR, engagementPct });
+  }
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+  function renderResults(annual, detail) {
+    const rows = document.getElementById("result-rows");
+    const who  = state.who;
+
+    let html = "";
+
+    if (who === 6) {
+      // Non-Profit: charitable donation only
+      html = `<div class="result-item">
+        <div class="result-label">GivingMatters Donation</div>
+        <div class="result-value">${fmt(annual)}</div>
+      </div>`;
+    } else if (who === 5) {
+      // Systems/Tools: all three
+      html = `
+        <div class="result-item">
+          <div class="result-label">GivingMatters</div>
+          <div class="result-value">${fmt(annual)}</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Annual Royalty</div>
+          <div class="result-value">${fmt(annual)}</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Bonus</div>
+          <div class="result-value">${fmt(annual)}</div>
+        </div>`;
+    } else {
+      // All others (including Large Event)
+      html = `
+        <div class="result-item">
+          <div class="result-label">GivingMatters</div>
+          <div class="result-value">${fmt(annual)}</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Annual Royalty</div>
+          <div class="result-value">${fmt(annual)}</div>
+        </div>`;
+    }
+
+    rows.innerHTML = html;
+
+    // Breakdown
+    const cfg = WHO_CONFIG[state.who];
+    const audienceLabel = cfg.isEvent ? "Event attendees" : (cfg.isAnnual ? "Annual visitors" : "Monthly visitors");
+
+    document.getElementById("breakdown").innerHTML = `
+      <table>
+        <tr><td>${audienceLabel}</td><td>${fmtNum(state.visitors)}</td></tr>
+        ${cfg.isEvent ? "" : (cfg.isAnnual ? `<tr><td>Monthly visitors (÷12)</td><td>${fmtNum(Math.round(detail.visitors))}</td></tr>` : "")}
+        <tr><td>Travelers (${state.travelingPct}%)</td><td>${fmtNum(Math.round(detail.numTravelers))}</td></tr>
+        <tr><td>Nights</td><td>${state.nights}</td></tr>
+        <tr><td>ADR</td><td>$${detail.ADR.toFixed(2)}</td></tr>
+        <tr><td>ACR</td><td>${(ACR * 100).toFixed(0)}%</td></tr>
+        <tr><td>Gross sales</td><td>${fmt(detail.grossSales)}</td></tr>
+        <tr><td>Engagement (${detail.engagementPct}%)</td><td>${fmt(detail.grossRevenue)}</td></tr>
+        <tr><td>Royalty rate</td><td>${state.who === 6 ? "25%" : "10%"}</td></tr>
+        <tr><td>Monthly royalty</td><td>${fmt(detail.monthlyRoyalty)}</td></tr>
+        <tr><td><strong>Annual royalty</strong></td><td><strong>${fmt(detail.monthlyRoyalty * 12)}</strong></td></tr>
+      </table>`;
+  }
+
+  // ─── Event handlers ───────────────────────────────────────────────────────
+  function selectWho(who) {
+    state.who = who;
+
+    // Highlight active button
+    document.querySelectorAll(".biz-btn").forEach(b => b.classList.toggle("active", +b.dataset.who === who));
+
+    const cfg = WHO_CONFIG[who];
+    const slider  = document.getElementById("visitors-slider");
+    const cardTitle = document.getElementById("visitors-card-title");
+    const label     = document.getElementById("visitors-label");
+    const hint      = document.getElementById("visitors-hint");
+    const notice    = document.getElementById("attendee-notice");
+
+    slider.max  = cfg.max;
+    slider.step = cfg.step;
+
+    // Clamp current value to new max
+    if (state.visitors > cfg.max) {
+      state.visitors = Math.round(cfg.max * 0.002); // sensible default
+      slider.value = state.visitors;
+    }
+
+    if (cfg.isEvent) {
+      cardTitle.textContent = "Total Estimated Attendees";
+      label.textContent     = "Total Expected Attendees";
+      hint.textContent      = cfg.hint;
+      notice.style.display  = "block";
+    } else {
+      cardTitle.textContent = "Total Estimated Visitors";
+      label.textContent     = cfg.sliderLabel;
+      hint.textContent      = cfg.hint;
+      notice.style.display  = "none";
+    }
+
+    updateVisitorsDisplay();
+    calculate();
+  }
+
+  function onVisitorsChange(val) {
+    state.visitors = +val;
+    updateVisitorsDisplay();
+    calculate();
+  }
+
+  function updateVisitorsDisplay() {
+    document.getElementById("visitors-display").textContent = fmtNum(state.visitors);
+  }
+
+  function onTravelingChange(val) {
+    state.travelingPct = +val;
+    document.getElementById("traveling-display").textContent = val + "%";
+    calculate();
+  }
+
+  function onNightsChange(val) {
+    state.nights = +val;
+    document.getElementById("nights-display").textContent = (+val).toFixed(1);
+    calculate();
+  }
+
+  function onEngagementChange(val) {
+    state.engagementPct = +val;
+    updateEngagementDisplay();
+    calculate();
+  }
+
+  function onPlacementChange() {
+    let bonus = 0;
+    document.querySelectorAll("#placements-container input[type=checkbox]").forEach(cb => {
+      if (cb.checked) bonus += +cb.dataset.bonus;
+    });
+    state.placementBonus = bonus;
+    updateEngagementDisplay();
+    calculate();
+  }
+
+  function updateEngagementDisplay() {
+    const total = state.engagementPct + state.placementBonus;
+    document.getElementById("engagement-display").textContent =
+      total % 1 === 0 ? total + "%" : total.toFixed(1) + "%";
+  }
+
+  function selectStars(stars) {
+    state.stars = stars;
+    state.starsSelected = true;
+    document.querySelectorAll(".star-btn").forEach(b =>
+      b.classList.toggle("active", +b.dataset.stars === stars)
+    );
+    calculate();
+  }
+
+  // ─── Init ─────────────────────────────────────────────────────────────────
+  selectWho(4);          // Publisher or Aggregator default
+  selectStars(3);        // 3-star default
+</script>
+</body>
+</html>
